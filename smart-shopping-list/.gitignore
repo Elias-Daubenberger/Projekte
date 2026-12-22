@@ -1,0 +1,18 @@
+# Benutzerdaten
+einkaufsliste.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtuelle Python-Umgebungen
+.venv/
+venv/
+
+# Entwicklungsumgebungen
+.idea/
+.vscode/
+
+# Betriebssystemdateien
+.DS_Store
+Thumbs.db
