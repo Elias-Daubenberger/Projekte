@@ -2,17 +2,17 @@ import getpass
 #import keyboard()
 
 
-einkaufsliste = []
-erlaubte_optionen = [1, 2, 3, 4, 5]
-dateiname = "einkaufsliste.txt"
-mode_anzahl = f"1-{len(erlaubte_optionen)}"
-einheit = ["Stk", "kg", "g", "l", "ml"]
+shopping_list = []
+allowed_options = [1, 2, 3, 4, 5]
+file_Name = "shopping_list.txt"
+mode_number = f"1-{len(allowed_options)}"
+unit = ["pcs", "kg", "g", "l", "ml"]
 
 
-def laden():
-  einkaufsliste.clear()
+def load():
+  shopping_list.clear()
   try:
-    with open(dateiname, "r", encoding="utf-8") as file:
+    with open(file_Name, "r", encoding="utf-8") as file:
       for zeile in file:
         sauberes_wort = zeile.strip()
 
@@ -22,136 +22,135 @@ def laden():
           if len(teile) == 2 and teile[0].isdigit():
             sauberes_wort = teile[1]
 
-          einkaufsliste.append(sauberes_wort)
+          shopping_list.append(sauberes_wort)
 
   except FileNotFoundError:
     pass
 
 
-def speichern():
-  with open(dateiname, "w", encoding="utf-8") as file:
-    for nummer, artikel in enumerate(einkaufsliste, start=1):
-      file.write(f"{nummer}. {artikel}\n")
+def save():
+  with open(file_Name, "w", encoding="utf-8") as file:
+    for number, article in enumerate(shopping_list, start=1):
+      file.write(f"{number}. {article}\n")
 
 
 def menu():
   while True:
     print(
-        "--- EINKAUFSLISTE ---\n1: Artikel hinzufügen\n2: Liste anzeigen\n3:"
-        " Artikel löschen\n4: Liste leeren\n5: Programm"
-        " Beenden\n--------------------"
+        "--- shopping_list ---\n1: add article\n2: show list\n3:"
+        " delete article\n4: clear list\n5: exit\n--------------------"
     )
     try:
-      option = int(getpass.getpass(f"Was möchtest du tun? ({mode_anzahl})\n"))
-      if option not in erlaubte_optionen:
-        print(f"Bitte gebe eine Zahl zwischen {mode_anzahl} ein!")
+      option = int(getpass.getpass(f"What would you like to do? ({mode_number})\n"))
+      if option not in allowed_options:
+        print(f"Please enter a number between {mode_number}!")
       else:
         return option
     except ValueError:
-      print(f"Bitte gib eine Ganzzahl ein! ({mode_anzahl})")
+      print(f"Please enter a valid integer! ({mode_number})")
 
 
 def add():
   while True:
-    artikel = input("Name: ").strip()
+    article = input("Name: ").strip()
 
-    if artikel != "":
-      laden()
+    if article != "":
+      load()
       # Menge abfragen
       menge = input("Anzahl: ").strip()
       if menge == "":
         menge = "1"
 
-      # Einheiten dynamisch anzeigen
-      print("Verfügbare Einheiten:")
-      for i in range(len(einheit)):
-        print(f"{i+1}. {einheit[i]}")
+      # uniten dynamisch anzeigen
+      print("Verfügbare uniten:")
+      for i in range(len(unit)):
+        print(f"{i+1}. {unit[i]}")
 
-      # Einheit auswählen
+      # unit auswählen
       while True:
         try:
-          wahl = int(input(f"Einheit (1-{len(einheit)}): "))
-          if 1 <= wahl <= len(einheit):
-            gewaehlte_einheit = einheit[wahl - 1]
+          wahl = int(input(f"unit (1-{len(unit)}): "))
+          if 1 <= wahl <= len(unit):
+            gewaehlte_unit = unit[wahl - 1]
             break
           else:
-            print(f"Bitte gib eine Zahl zwischen 1 und {len(einheit)} ein!")
+            print(f"Bitte gib eine Zahl zwischen 1 und {len(unit)} ein!")
         except ValueError:
           print("Bitte gib eine gültige Zahl ein!")
 
 
-      # Mit Einheit in der Liste speichern
-      eintrag = f"{menge} {gewaehlte_einheit} {artikel}"
-      einkaufsliste.append(eintrag)
-      speichern()
-      print(f"{eintrag} wurde zu deiner Einkaufsliste hinzugefügt!\n")
+      # Mit unit in der Liste save
+      eintrag = f"{menge} {gewaehlte_unit} {article}"
+      shopping_list.append(eintrag)
+      save()
+      print(f"{eintrag} was added to your shopping list!\n")
 
-      abfrage_1 = getpass.getpass("Möchtest Du noch einen Artikel hinzufügen? (y/n)")
+      abfrage_1 = getpass.getpass("Do you want to add another article? (y/n)")
       if abfrage_1.lower() == "n":
         break
 
 
 def show():
-  laden()
-  if not einkaufsliste:
-    print("Ihre Liste ist leer!")
+  load()
+  if not shopping_list:
+    print("Your list is empty!")
   else:
-    for i in range(len(einkaufsliste)):
-      print(f"{i+1}. {einkaufsliste[i]}")
-  input("Drücken Sie Enter zum fortfahren...")
+    for i in range(len(shopping_list)):
+      print(f"{i+1}. {shopping_list[i]}")
+  input("Press Enter to continue...")
 
 
 def remove():
   while True:
-    laden()
-    if not einkaufsliste:
-      print("Ihre Liste ist leer!")
+    load()
+    if not shopping_list:
+      print("Your list is empty!")
       break
     else:
-      for i in range(len(einkaufsliste)):
-        print(f"{i+1}. {einkaufsliste[i]}")
-      delete = int(getpass.getpass("Welchen Artikel möchtest du löschen? (1,2,3,..)\n"))
+      for i in range(len(shopping_list)):
+        print(f"{i+1}. {shopping_list[i]}")
+      delete = int(getpass.getpass("Which article do you want to delete? (1,2,3,..)\n"))
       # -------------------- Löschen ist konform --------------------
-      if delete > 0 and delete <= len(einkaufsliste):
+      if delete > 0 and delete <= len(shopping_list):
         # 1. Drei Variablen statt zwei:
-        menge_str, einheit_str, name = einkaufsliste[delete - 1].split(" ", 2)
+        menge_str, unit_str, Name = shopping_list[delete - 1].split(" ", 2)
         aktuelle_menge = int(menge_str)
-        entfernen = int(input(f"Wie viele {einheit_str} von {name} möchtest du entfernen?\n"))
+        entfernen = int(input(f"How many {unit_str} of {Name} do you want to remove?\n"))
 
         neue_menge = aktuelle_menge - entfernen
         
         if neue_menge <= 0:
-          einkaufsliste.pop(delete - 1)
-          print(f"{name} wurde komplett entfernt!")
+          shopping_list.pop(delete - 1)
+          print(f"{Name} was completely removed!")
         else:
-          # 2. Einheit beim Zurückspeichern wieder mit einbauen:
-          einkaufsliste[delete - 1] = f"{neue_menge} {einheit_str} {name}"
-          print(f"{entfernen} {einheit_str} {name} entfernt. Neu: {neue_menge} {einheit_str} {name}")
-        speichern()
-      # -------------Nicht vorhandener Artikel---------------------
-      elif delete > len(einkaufsliste):
-        print(f"Die Liste enthält keine Artikel an {delete}. Stelle!")
+          # 2. unit beim Zurücksave wieder mit einbauen:
+          shopping_list[delete - 1] = f"{neue_menge} {unit_str} {Name}"
+          print(f"{entfernen} {unit_str} {Name} removed. New: {neue_menge} {unit_str} {Name}")
+        save()
+      # -------------Nicht vorhandener article---------------------
+      elif delete > len(shopping_list):
+        print(f"Die Liste enthält keine article an {delete}. Stelle!")
 
       # -------------------Negativ oder 0--------------------------
       else:
         print("Du kannst nur positive Zahlen angeben!")
 
-      abfrage_3 = getpass.getpass("Möchtest du noch einen Artikel löschen? (y/n)")
+      abfrage_3 = getpass.getpass("Do you want to delete another article? (y/n)")
       if abfrage_3.lower() == "n":
         break
 
 
 def clear():
-    laden()
-    if getpass.getpass(f"Sind sie sicher, dass Sie die Einkaufsliste mit {len(einkaufsliste)} Produktarten leeren wollen? (y/n)") == "y":
-      einkaufsliste.clear()
-      speichern()
-      print("Die Einkaufsliste wurde geleert!")
-    else: print("Die Einkaufsliste wurde nicht geleert!")
+    load()
+    if getpass.getpass(f"Are you sure you want to clear the shopping list with {len(shopping_list)} items? (y/n)") == "y":
+      shopping_list.clear()
+      save()
+      print("The shopping list has been cleared!")
+    else: print("The shopping list was not cleared!")
 
 
 while True:
-  laden()
+  load()
   option = menu()
   if option == 1:
     add()
