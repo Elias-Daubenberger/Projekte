@@ -15,8 +15,15 @@ def laden():
     with open(dateiname, "r", encoding="utf-8") as file:
       for zeile in file:
         sauberes_wort = zeile.strip()
+
         if sauberes_wort != "":
+          teile = sauberes_wort.split(". ", 1)
+
+          if len(teile) == 2 and teile[0].isdigit():
+            sauberes_wort = teile[1]
+
           einkaufsliste.append(sauberes_wort)
+
   except FileNotFoundError:
     pass
 
