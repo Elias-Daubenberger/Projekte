@@ -1,44 +1,43 @@
 import getpass
-#import keyboard()
-
+# import keyboard()
 
 shopping_list = []
 allowed_options = [1, 2, 3, 4, 5]
-file_Name = "shopping_list.txt"
+file_name = "shopping_list.txt"
 mode_number = f"1-{len(allowed_options)}"
-unit = ["pcs", "kg", "g", "l", "ml"]
+units = ["pcs", "kg", "g", "l", "ml"]
 
 
 def load():
   shopping_list.clear()
   try:
-    with open(file_Name, "r", encoding="utf-8") as file:
-      for zeile in file:
-        sauberes_wort = zeile.strip()
+    with open(file_name, "r", encoding="utf-8") as file:
+      for line in file:
+        cleaned_line = line.strip()
 
-        if sauberes_wort != "":
-          teile = sauberes_wort.split(". ", 1)
+        if cleaned_line != "":
+          parts = cleaned_line.split(". ", 1)
 
-          if len(teile) == 2 and teile[0].isdigit():
-            sauberes_wort = teile[1]
+          if len(parts) == 2 and parts[0].isdigit():
+            cleaned_line = parts[1]
 
-          shopping_list.append(sauberes_wort)
+          shopping_list.append(cleaned_line)
 
   except FileNotFoundError:
     pass
 
 
 def save():
-  with open(file_Name, "w", encoding="utf-8") as file:
-    for number, article in enumerate(shopping_list, start=1):
-      file.write(f"{number}. {article}\n")
+  with open(file_name, "w", encoding="utf-8") as file:
+    for number, item in enumerate(shopping_list, start=1):
+      file.write(f"{number}. {item}\n")
 
 
 def menu():
   while True:
     print(
-        "--- shopping_list ---\n1: add article\n2: show list\n3:"
-        " delete article\n4: clear list\n5: exit\n--------------------"
+        "--- SHOPPING LIST ---\n1: Add item\n2: Show list\n3:"
+        " Remove item\n4: Clear list\n5: Exit\n--------------------"
     )
     try:
       option = int(getpass.getpass(f"What would you like to do? ({mode_number})\n"))
@@ -52,41 +51,42 @@ def menu():
 
 def add():
   while True:
-    article = input("Name: ").strip()
+    item = input("Name: ").strip()
 
-    if article != "":
+    if item != "":
       load()
-      # Menge abfragen
-      menge = input("Anzahl: ").strip()
-      if menge == "":
-        menge = "1"
 
-      # uniten dynamisch anzeigen
-      print("Verfügbare uniten:")
-      for i in range(len(unit)):
-        print(f"{i+1}. {unit[i]}")
+      # Ask for the quantity
+      quantity = input("Quantity: ").strip()
+      if quantity == "":
+        quantity = "1"
 
-      # unit auswählen
+      # Display available units dynamically
+      print("Available units:")
+      for i in range(len(units)):
+        print(f"{i+1}. {units[i]}")
+
+      # Select a unit
       while True:
         try:
-          wahl = int(input(f"unit (1-{len(unit)}): "))
-          if 1 <= wahl <= len(unit):
-            gewaehlte_unit = unit[wahl - 1]
+          choice = int(input(f"Unit (1-{len(units)}): "))
+          if 1 <= choice <= len(units):
+            selected_unit = units[choice - 1]
             break
           else:
-            print(f"Bitte gib eine Zahl zwischen 1 und {len(unit)} ein!")
+            print(f"Please enter a number between 1 and {len(units)}!")
         except ValueError:
-          print("Bitte gib eine gültige Zahl ein!")
+          print("Please enter a valid number!")
 
 
-      # Mit unit in der Liste save
-      eintrag = f"{menge} {gewaehlte_unit} {article}"
-      shopping_list.append(eintrag)
+      # Save the item with its quantity and unit
+      entry = f"{quantity} {selected_unit} {item}"
+      shopping_list.append(entry)
       save()
-      print(f"{eintrag} was added to your shopping list!\n")
+      print(f"{entry} was added to your shopping list!\n")
 
-      abfrage_1 = getpass.getpass("Do you want to add another article? (y/n)")
-      if abfrage_1.lower() == "n":
+      confirmation = getpass.getpass("Do you want to add another item? (y/n)")
+      if confirmation.lower() == "n":
         break
 
 
@@ -109,34 +109,38 @@ def remove():
     else:
       for i in range(len(shopping_list)):
         print(f"{i+1}. {shopping_list[i]}")
-      delete = int(getpass.getpass("Which article do you want to delete? (1,2,3,..)\n"))
-      # -------------------- Löschen ist konform --------------------
-      if delete > 0 and delete <= len(shopping_list):
-        # 1. Drei Variablen statt zwei:
-        menge_str, unit_str, Name = shopping_list[delete - 1].split(" ", 2)
-        aktuelle_menge = int(menge_str)
-        entfernen = int(input(f"How many {unit_str} of {Name} do you want to remove?\n"))
+      item_index = int(getpass.getpass("Which item do you want to remove? (1,2,3,..)\n"))
 
-        neue_menge = aktuelle_menge - entfernen
-        
-        if neue_menge <= 0:
-          shopping_list.pop(delete - 1)
-          print(f"{Name} was completely removed!")
+      # -------------------- Valid item selection --------------------
+      if item_index > 0 and item_index <= len(shopping_list):
+
+        # Extract quantity, unit and item name
+        quantity_str, unit_str, name = shopping_list[item_index - 1].split(" ", 2)
+        current_quantity = int(quantity_str)
+        remove_quantity = int(input(f"How many {unit_str} of {name} do you want to remove?\n"))
+
+        new_quantity = current_quantity - remove_quantity
+
+        if new_quantity <= 0:
+          shopping_list.pop(item_index - 1)
+          print(f"{name} was completely removed!")
         else:
-          # 2. unit beim Zurücksave wieder mit einbauen:
-          shopping_list[delete - 1] = f"{neue_menge} {unit_str} {Name}"
-          print(f"{entfernen} {unit_str} {Name} removed. New: {neue_menge} {unit_str} {Name}")
+
+          # Update the item while preserving its unit
+          shopping_list[item_index - 1] = f"{new_quantity} {unit_str} {name}"
+          print(f"{remove_quantity} {unit_str} {name} removed. New: {new_quantity} {unit_str} {name}")
         save()
-      # -------------Nicht vorhandener article---------------------
-      elif delete > len(shopping_list):
-        print(f"Die Liste enthält keine article an {delete}. Stelle!")
 
-      # -------------------Negativ oder 0--------------------------
+      # -------------------- Item does not exist --------------------
+      elif item_index > len(shopping_list):
+        print(f"No item found at position {item_index}!")
+
+      # -------------------- Negative number or zero --------------------
       else:
-        print("Du kannst nur positive Zahlen angeben!")
+        print("Please enter a positive number!")
 
-      abfrage_3 = getpass.getpass("Do you want to delete another article? (y/n)")
-      if abfrage_3.lower() == "n":
+      confirmation = getpass.getpass("Do you want to remove another item? (y/n)")
+      if confirmation.lower() == "n":
         break
 
 
@@ -161,5 +165,5 @@ while True:
   elif option == 4:
     clear()
   elif option == 5:
-    print("Bis zum nächsten Mal!")
+    print("See you next time!")
     break
