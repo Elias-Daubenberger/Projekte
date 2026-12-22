@@ -1,5 +1,7 @@
+
 import getpass
-# import keyboard()
+
+# --- Global variables and configuration ---
 
 shopping_list = []
 allowed_options = [1, 2, 3, 4, 5]
@@ -8,6 +10,8 @@ mode_number = f"1-{len(allowed_options)}"
 units = ["pcs", "kg", "g", "l", "ml"]
 
 
+# --- Load the shopping list from the file ---
+
 def load():
   shopping_list.clear()
   try:
@@ -15,23 +19,31 @@ def load():
       for line in file:
         cleaned_line = line.strip()
 
+        # Skip empty lines
         if cleaned_line != "":
           parts = cleaned_line.split(". ", 1)
 
+          # Remove existing item numbering
           if len(parts) == 2 and parts[0].isdigit():
             cleaned_line = parts[1]
 
           shopping_list.append(cleaned_line)
 
+  # Continue with an empty list if the file does not exist
   except FileNotFoundError:
     pass
 
 
+# --- Save the shopping list to the file ---
+
 def save():
   with open(file_name, "w", encoding="utf-8") as file:
+    # Write each item with its corresponding number
     for number, item in enumerate(shopping_list, start=1):
       file.write(f"{number}. {item}\n")
 
+
+# --- Display the main menu ---
 
 def menu():
   while True:
@@ -39,6 +51,8 @@ def menu():
         "--- SHOPPING LIST ---\n1: Add item\n2: Show list\n3:"
         " Remove item\n4: Clear list\n5: Exit\n--------------------"
     )
+
+    # Read and validate the selected menu option
     try:
       option = int(getpass.getpass(f"What would you like to do? ({mode_number})\n"))
       if option not in allowed_options:
@@ -49,24 +63,27 @@ def menu():
       print(f"Please enter a valid integer! ({mode_number})")
 
 
+# --- Add an item to the shopping list ---
+
 def add():
   while True:
     item = input("Name: ").strip()
 
+    # Continue only if an item name was entered
     if item != "":
       load()
 
-      # Ask for the quantity
+      # Request the quantity and set the default value
       quantity = input("Quantity: ").strip()
       if quantity == "":
         quantity = "1"
 
-      # Display available units dynamically
+      # Display all available units
       print("Available units:")
       for i in range(len(units)):
         print(f"{i+1}. {units[i]}")
 
-      # Select a unit
+      # Read and validate the selected unit
       while True:
         try:
           choice = int(input(f"Unit (1-{len(units)}): "))
@@ -79,73 +96,101 @@ def add():
           print("Please enter a valid number!")
 
 
-      # Save the item with its quantity and unit
+      # Combine the quantity, unit and item name
       entry = f"{quantity} {selected_unit} {item}"
+
+      # Add the item and save the updated shopping list
       shopping_list.append(entry)
       save()
       print(f"{entry} was added to your shopping list!\n")
 
+      # Ask whether another item should be added
       confirmation = getpass.getpass("Do you want to add another item? (y/n)")
       if confirmation.lower() == "n":
         break
 
 
+# --- Display the shopping list ---
+
 def show():
   load()
+
+  # Check whether the shopping list is empty
   if not shopping_list:
     print("Your list is empty!")
   else:
+    # Display all items with their corresponding numbers
     for i in range(len(shopping_list)):
       print(f"{i+1}. {shopping_list[i]}")
+
+  # Wait for the user before returning to the main menu
   input("Press Enter to continue...")
 
+
+# --- Remove an item from the shopping list ---
 
 def remove():
   while True:
     load()
+
+    # Stop if the shopping list is empty
     if not shopping_list:
       print("Your list is empty!")
       break
     else:
+      # Display all items available for removal
       for i in range(len(shopping_list)):
         print(f"{i+1}. {shopping_list[i]}")
+
+      # Request the item number
       item_index = int(getpass.getpass("Which item do you want to remove? (1,2,3,..)\n"))
 
-      # -------------------- Valid item selection --------------------
+      # Check whether the selected item exists
       if item_index > 0 and item_index <= len(shopping_list):
 
-        # Extract quantity, unit and item name
+        # Extract the quantity, unit and item name
         quantity_str, unit_str, name = shopping_list[item_index - 1].split(" ", 2)
+
+        # Convert the stored quantity and request the removal quantity
         current_quantity = int(quantity_str)
         remove_quantity = int(input(f"How many {unit_str} of {name} do you want to remove?\n"))
 
+        # Calculate the remaining quantity
         new_quantity = current_quantity - remove_quantity
 
+        # Remove the entire item if no quantity remains
         if new_quantity <= 0:
           shopping_list.pop(item_index - 1)
           print(f"{name} was completely removed!")
         else:
 
-          # Update the item while preserving its unit
+          # Update the quantity while preserving the unit and item name
           shopping_list[item_index - 1] = f"{new_quantity} {unit_str} {name}"
           print(f"{remove_quantity} {unit_str} {name} removed. New: {new_quantity} {unit_str} {name}")
+
+        # Save the updated shopping list
         save()
 
-      # -------------------- Item does not exist --------------------
+      # Handle item numbers outside the upper list boundary
       elif item_index > len(shopping_list):
         print(f"No item found at position {item_index}!")
 
-      # -------------------- Negative number or zero --------------------
+      # Handle negative item numbers and zero
       else:
         print("Please enter a positive number!")
 
+      # Ask whether another item should be removed
       confirmation = getpass.getpass("Do you want to remove another item? (y/n)")
       if confirmation.lower() == "n":
         break
 
 
+# --- Clear the entire shopping list ---
+
 def clear():
     load()
+
+    # Request confirmation before clearing the shopping list
     if getpass.getpass(f"Are you sure you want to clear the shopping list with {len(shopping_list)} items? (y/n)") == "y":
       shopping_list.clear()
       save()
@@ -153,9 +198,13 @@ def clear():
     else: print("The shopping list was not cleared!")
 
 
+# --- Main program loop ---
+
 while True:
   load()
   option = menu()
+
+  # Execute the selected menu action
   if option == 1:
     add()
   elif option == 2:
